@@ -1,3 +1,4 @@
+
 import os
 from dataclasses import dataclass
 from functools import lru_cache
@@ -24,8 +25,9 @@ def parse_stat(raw, page_size):
     opening = raw.index("(")
     name, fields = raw[opening + 1 :].rsplit(")", 1)
     fields = fields.split()
+
     return Process(
-        pid=int(raw[:opening]),
+        pid=int(raw[:opening].strip()),
         name=name,
         state=fields[0],
         start=int(fields[19]),
@@ -47,30 +49,64 @@ def username(uid):
 
 def scan(root, previous, seconds):
     rows, counters = [], {}
+
+    if seconds <= 0:
+        return rows, counters
+
     ticks_per_second = os.sysconf("SC_CLK_TCK")
     page_size = os.sysconf("SC_PAGE_SIZE")
-    for path in root.iterdir():
-        if not path.name.isascii() or not path.name.isdigit():
-            continue
-        try:
-            row = parse_stat((path / "stat").read_text(errors="replace"), page_size)
-            row.user = username(path.stat().st_uid)
-        except (OSError, ValueError, IndexError):
-            continue
-        delta = row.ticks - previous.get(row.identity, row.ticks)
-        row.cpu = 100 * max(0, delta) / ticks_per_second / seconds
-        counters[row.identity] = row.ticks
-        rows.append(row)
+
+    try:
+        paths = root.iterdir()
+        for path in paths:
+            if not path.name.isascii() or not path.name.isdigit():
+                continue
+
+            try:
+                raw = (path / "stat").read_text(errors="replace")
+                row = parse_stat(raw, page_size)
+                row.user = username(path.stat().st_uid)
+
+            except (OSError, ValueError, IndexError):
+                # El proceso pudo terminar durante la lectura.
+                continue
+
+            delta = row.ticks - previous.get(row.identity, row.ticks)
+            row.cpu = 100 * max(0, delta) / ticks_per_second / seconds
+
+            counters[row.identity] = row.ticks
+            rows.append(row)
+
+    except OSError:
+        # /proc pudo dejar de estar disponible.
+        return [], {}
+
     return rows, counters
 
 
 def command_line(root, row):
     path = root / str(row.pid)
+
     try:
+        current_before = parse_stat(
+            (path / "stat").read_text(errors="replace"), 1
+        )
+
+        if row.identity != current_before.identity:
+            return "El proceso ha finalizado"
+
         raw = (path / "cmdline").read_bytes()
-        current = parse_stat((path / "stat").read_text(errors="replace"), 1)
+
+        current_after = parse_stat(
+            (path / "stat").read_text(errors="replace"), 1
+        )
+
     except (OSError, ValueError, IndexError):
         return "Línea de comando no disponible"
-    if row.identity != current.identity:
+
+    if row.identity != current_after.identity:
         return "El proceso ha finalizado"
-    return raw.rstrip(b"\0").replace(b"\0", b" ").decode(errors="replace") or "[sin argumentos]"
+
+    command = raw.rstrip(b"\0").replace(b"\0", b" ")
+
+    return command.decode(errors="replace") or "[sin argumentos]"

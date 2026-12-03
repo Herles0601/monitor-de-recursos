@@ -28,3 +28,18 @@ def test_memory_without_available():
 
 def test_uptime():
     assert uptime(90060) == "1d 01h 01m"
+
+def test_cpu_counter_reset():
+    assert cpu_usage((100, 40), (50, 20)) == 0.0
+
+
+def test_cpu_idle_counter_decreased():
+    assert cpu_usage((100, 40), (120, 35)) == 0.0
+
+
+def test_cpu_idle_greater_than_total():
+    assert cpu_usage((100, 40), (120, 70)) == 0.0
+
+
+def test_memory_total_zero():
+    assert memory_usage("MemTotal: 0 kB\nMemAvailable: 0 kB") == 0.0
