@@ -73,7 +73,12 @@ def draw(window, sample, rows, index, order, query, mode, detail, red, detail_of
                 hint = "Amplía para ver el comando | " + hint
         line(height - 1, hint)
     else:
-        labels = {"mem": "memoria", "cpu": "CPU", "pid": "PID"}
+        labels = {
+            "mem": "memoria",
+            "cpu": "CPU",
+            "pid": "PID",
+            "name": "nombre",
+        }
         line(4, f"Orden: {labels[order]}  Búsqueda: {query}")
         line(5, f"{'PID':>7} {'USUARIO':<12} E {'CPU%':>7} {'MiB':>8} NOMBRE", curses.A_BOLD)
         count = height - 7
@@ -90,7 +95,7 @@ def draw(window, sample, rows, index, order, query, mode, detail, red, detail_of
         hint = (
             "Buscar | Enter aplicar | Esc limpiar | q salir"
             if mode == "search"
-            else "↑↓ mover | m memoria | c CPU | p PID | / buscar | Enter detalle"
+            else "↑↓ mover | m memoria | c CPU | p PID | n nombre | / buscar | Enter detalle"
         )
         if mode != "search":
             hint += " | Esc limpiar | q salir" if query else " | q salir"

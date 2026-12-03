@@ -47,5 +47,6 @@ Las pruebas cubren contadores de CPU, memoria disponible, tiempo activo, ordenac
 En Ubuntu 26.04.1 LTS con Python 3.14.4 pasaron las 26 pruebas automatizadas y Ruff terminó sin errores. La prueba se ejecutó dentro de un entorno virtual.
 
 La búsqueda de `python` dejó visibles los procesos que coincidían. Al pulsar **Esc** desde la lista, volvió a aparecer la tabla completa. En el detalle de un proceso Python con 65 argumentos, el comando ocupó varias líneas. Al reducir la terminal a 13 filas y 90 columnas, las flechas permitieron recorrer las líneas que quedaban fuera de la vista.
+Pulse n para ordenar los procesos por nombre.
 
 ![Resultado de pytest y Ruff en Ubuntu](pruebas.png)
