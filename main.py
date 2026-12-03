@@ -13,7 +13,7 @@ from processes import command_line, scan
 ROOT = Path(__file__).resolve().parent
 PROC = Path("/proc")
 INTERVAL = 2.0
-ORDER_KEYS = {"m": "mem", "c": "cpu", "p": "pid"}
+ORDER_KEYS = {"m": "mem", "c": "cpu", "p": "pid", "n": "name"}
 ENTER_KEYS = ("\n", "\r", curses.KEY_ENTER)
 BACKSPACE_KEYS = ("\b", "\x7f", curses.KEY_BACKSPACE)
 
