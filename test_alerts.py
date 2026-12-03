@@ -1,10 +1,27 @@
+import pytest
+
 from alerts import transitions
 
 
-def test_threshold(tmp_path):
+@pytest.mark.parametrize(("resource", "limit"), [("cpu", 80), ("mem", 90)])
+def test_threshold_does_not_trigger_at_limit(tmp_path, resource, limit):
     log = tmp_path / "alertas.log"
-    assert not transitions({"cpu": 80}, {"cpu_max": 80}, set(), log)
+    assert not transitions(
+        {resource: limit}, {resource + "_max": limit}, set(), log
+    )
     assert not log.exists()
+
+
+@pytest.mark.parametrize(("resource", "limit"), [("cpu", 80), ("mem", 90)])
+def test_threshold_triggers_above_limit(tmp_path, resource, limit):
+    log = tmp_path / "alertas.log"
+    value = limit + 0.1
+    assert transitions(
+        {resource: value}, {resource + "_max": limit}, set(), log
+    ) == {resource}
+    assert f"{resource} {value:.1f}% supera {limit}%" in log.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_repeated_alert_after_recovery(tmp_path):
