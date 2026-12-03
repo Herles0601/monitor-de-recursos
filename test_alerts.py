@@ -24,6 +24,24 @@ def test_threshold_triggers_above_limit(tmp_path, resource, limit):
     )
 
 
+def test_continuous_episode_writes_once_per_resource(tmp_path):
+    log = tmp_path / "alertas.log"
+    config = {"cpu_max": 80, "mem_max": 90}
+    active = set()
+
+    for values in (
+        {"cpu": 81, "mem": 91},
+        {"cpu": 95, "mem": 99},
+        {"cpu": 82, "mem": 93},
+    ):
+        active = transitions(values, config, active, log)
+
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    assert sum(" cpu " in line for line in lines) == 1
+    assert sum(" mem " in line for line in lines) == 1
+
+
 def test_repeated_alert_after_recovery(tmp_path):
     log = tmp_path / "alertas.log"
     config = {"cpu_max": 80}
